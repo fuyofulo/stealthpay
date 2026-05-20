@@ -1,0 +1,6 @@
+{
+  "framework": "nextjs",
+  "buildCommand": "cd frontend && next build",
+  "outputDirectory": "frontend/.next",
+  "installCommand": "pnpm install"
+}
