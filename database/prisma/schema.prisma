@@ -1,0 +1,181 @@
+// Stealthpay infra schema.
+//
+// `npx prisma db push`           — sync schema to DB (no migration files)
+// `npx prisma migrate dev --name <label>` — create a migration file
+// `npx prisma studio`            — quick GUI
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Merchant {
+  id            String   @id
+  walletPubkey  String   @unique @map("wallet_pubkey")
+  label         String?
+  apiKeyHash    String   @unique @map("api_key_hash")
+  webhookUrl    String?  @map("webhook_url")
+  webhookSecret String   @map("webhook_secret")
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  paymentLinks      PaymentLink[]
+  paymentSessions   PaymentSession[]
+  browserSessions   MerchantBrowserSession[]
+  indexedDeposits   IndexedUmbraDeposit[]
+  events            Event[]
+  webhookDeliveries WebhookDelivery[]
+
+  @@map("merchants")
+}
+
+model MerchantBrowserSession {
+  id          String   @id
+  merchantId  String   @map("merchant_id")
+  tokenHash   String   @unique @map("token_hash")
+  expiresAt   DateTime @map("expires_at")
+  createdAt   DateTime @default(now()) @map("created_at")
+  lastUsedAt  DateTime? @map("last_used_at")
+
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, expiresAt])
+  @@map("merchant_browser_sessions")
+}
+
+model PaymentLink {
+  id                     String    @id
+  merchantId             String    @map("merchant_id")
+  linkIdHex              String    @unique @map("link_id_hex") // 64 hex chars = 32 bytes → Umbra optionalData
+  slug                   String    @unique
+  amount                 Decimal?  @db.Decimal(78, 0) // USDC base units; null = open amount
+  label                  String? // merchant-facing label
+  customerLabel          String?   @map("customer_label") // e.g. "Invoice 4729 / Alice"
+  status                 String    @default("active") // active | paid | expired | cancelled | pending(legacy)
+  maxSuccessfulPayments  Int?      @map("max_successful_payments")
+  successfulPaymentCount Int       @default(0) @map("successful_payment_count")
+  paidAmount             Decimal?  @map("paid_amount") @db.Decimal(78, 0)
+  paidSender             String?   @map("paid_sender")
+  paidTxSig              String?   @map("paid_tx_sig")
+  paidAt                 DateTime? @map("paid_at")
+  expiresAt              DateTime? @map("expires_at")
+  metadata               Json?
+  createdAt              DateTime  @default(now()) @map("created_at")
+
+  merchant        Merchant              @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  paymentSessions PaymentSession[]
+  indexedDeposits IndexedUmbraDeposit[]
+  events          Event[]
+
+  @@index([merchantId, createdAt(sort: Desc)])
+  @@index([merchantId, status])
+  @@map("payment_links")
+}
+
+model PaymentSession {
+  id              String    @id
+  merchantId      String    @map("merchant_id")
+  paymentLinkId   String    @map("payment_link_id")
+  referencePubkey String    @unique @map("reference_pubkey")
+  amount          Decimal?  @db.Decimal(78, 0)
+  expiresAt       DateTime  @map("expires_at")
+  status          String    @default("created") // created | submitted | indexed | succeeded | late | needs_review | expired | failed
+  payerWallet     String?   @map("payer_wallet")
+  indexedTxSig    String?   @map("indexed_tx_sig")
+  indexedAmount   Decimal?  @map("indexed_amount") @db.Decimal(78, 0)
+  indexedMint     String?   @map("indexed_mint")
+  indexedAt       DateTime? @map("indexed_at")
+  createdAt       DateTime  @default(now()) @map("created_at")
+  updatedAt       DateTime  @updatedAt @map("updated_at")
+
+  merchant        Merchant              @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  paymentLink     PaymentLink           @relation(fields: [paymentLinkId], references: [id], onDelete: Cascade)
+  attempts        PaymentAttempt[]
+  indexedDeposits IndexedUmbraDeposit[]
+
+  @@index([paymentLinkId, createdAt(sort: Desc)])
+  @@index([status, expiresAt])
+  @@index([merchantId, createdAt(sort: Desc)])
+  @@map("payment_sessions")
+}
+
+model PaymentAttempt {
+  id               String   @id
+  paymentSessionId String   @map("payment_session_id")
+  payerWallet      String?  @map("payer_wallet")
+  signatures       Json
+  amount           Decimal? @db.Decimal(78, 0)
+  rawPayload       Json?    @map("raw_payload")
+  createdAt        DateTime @default(now()) @map("created_at")
+
+  paymentSession PaymentSession @relation(fields: [paymentSessionId], references: [id], onDelete: Cascade)
+
+  @@index([paymentSessionId, createdAt(sort: Desc)])
+  @@map("payment_attempts")
+}
+
+model IndexedUmbraDeposit {
+  id               String    @id
+  referencePubkey  String    @map("reference_pubkey")
+  paymentSessionId String?   @map("payment_session_id")
+  paymentLinkId    String?   @map("payment_link_id")
+  merchantId       String?   @map("merchant_id")
+  signature        String
+  slot             BigInt
+  blockTime        DateTime? @map("block_time")
+  payerWallet      String?   @map("payer_wallet")
+  umbraProgramId   String    @map("umbra_program_id")
+  mint             String?
+  amount           Decimal?  @db.Decimal(78, 0)
+  validationStatus String    @map("validation_status")
+  rawTransaction   Json      @map("raw_transaction")
+  createdAt        DateTime  @default(now()) @map("created_at")
+
+  paymentSession PaymentSession? @relation(fields: [paymentSessionId], references: [id], onDelete: SetNull)
+  paymentLink    PaymentLink?    @relation(fields: [paymentLinkId], references: [id], onDelete: SetNull)
+  merchant       Merchant?       @relation(fields: [merchantId], references: [id], onDelete: SetNull)
+
+  @@unique([referencePubkey, signature])
+  @@index([paymentSessionId, createdAt(sort: Desc)])
+  @@index([merchantId, createdAt(sort: Desc)])
+  @@index([signature])
+  @@map("indexed_umbra_deposits")
+}
+
+model Event {
+  id            String   @id
+  merchantId    String   @map("merchant_id")
+  paymentLinkId String?  @map("payment_link_id")
+  type          String // payment.succeeded, payment.expired, ...
+  payload       Json
+  createdAt     DateTime @default(now()) @map("created_at")
+
+  merchant          Merchant          @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+  paymentLink       PaymentLink?      @relation(fields: [paymentLinkId], references: [id], onDelete: SetNull)
+  webhookDeliveries WebhookDelivery[]
+
+  @@index([merchantId, createdAt(sort: Desc)])
+  @@map("events")
+}
+
+model WebhookDelivery {
+  id           String    @id
+  eventId      String    @map("event_id")
+  merchantId   String    @map("merchant_id")
+  url          String
+  statusCode   Int?      @map("status_code")
+  responseBody String?   @map("response_body")
+  attempts     Int       @default(0)
+  nextRetryAt  DateTime? @map("next_retry_at")
+  deliveredAt  DateTime? @map("delivered_at")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  event    Event    @relation(fields: [eventId], references: [id], onDelete: Cascade)
+  merchant Merchant @relation(fields: [merchantId], references: [id], onDelete: Cascade)
+
+  @@index([merchantId, deliveredAt, nextRetryAt])
+  @@map("webhook_deliveries")
+}

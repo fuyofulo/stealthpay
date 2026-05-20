@@ -1,0 +1,711 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --font-sans-fallback: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+    --font-mono-fallback: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+    /* Default font stack — overridden by [data-font="<id>"] below. */
+    --font-sans: var(--font-inter), var(--font-sans-fallback);
+    --font-heading: var(--font-inter), var(--font-sans-fallback);
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+    --radius: 0.5rem;
+  }
+
+  /* ============================================================
+     Font palettes. Each block pairs a body face, a heading face,
+     and a mono face. Toggled at runtime by setting
+     document.documentElement.dataset.font. The variables referenced
+     here (e.g. --font-inter) are emitted by next/font/google calls
+     in app/fonts.ts and applied as classes on <html>.
+     ============================================================ */
+  :root[data-font="inter"] {
+    --font-sans: var(--font-inter), var(--font-sans-fallback);
+    --font-heading: var(--font-inter), var(--font-sans-fallback);
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="geist"] {
+    --font-sans: var(--font-geist-sans), var(--font-sans-fallback);
+    --font-heading: var(--font-geist-sans), var(--font-sans-fallback);
+    --font-mono: var(--font-geist-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="space"] {
+    --font-sans: var(--font-space-grotesk), var(--font-sans-fallback);
+    --font-heading: var(--font-space-grotesk), var(--font-sans-fallback);
+    --font-mono: var(--font-space-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="dm-editorial"] {
+    --font-sans: var(--font-dm-sans), var(--font-sans-fallback);
+    --font-heading: var(--font-dm-serif), Georgia, serif;
+    --font-mono: var(--font-dm-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="plex"] {
+    --font-sans: var(--font-plex-sans), var(--font-sans-fallback);
+    --font-heading: var(--font-plex-sans), var(--font-sans-fallback);
+    --font-mono: var(--font-plex-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="manrope"] {
+    --font-sans: var(--font-manrope), var(--font-sans-fallback);
+    --font-heading: var(--font-manrope), var(--font-sans-fallback);
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="bricolage"] {
+    --font-sans: var(--font-bricolage), var(--font-sans-fallback);
+    --font-heading: var(--font-bricolage), var(--font-sans-fallback);
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="instrument"] {
+    --font-sans: var(--font-instrument-sans), var(--font-sans-fallback);
+    --font-heading: var(--font-instrument-serif), Georgia, serif;
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="fraunces"] {
+    --font-sans: var(--font-inter), var(--font-sans-fallback);
+    --font-heading: var(--font-fraunces), Georgia, serif;
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="playfair"] {
+    --font-sans: var(--font-manrope), var(--font-sans-fallback);
+    --font-heading: var(--font-playfair), Georgia, serif;
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="outfit"] {
+    --font-sans: var(--font-outfit), var(--font-sans-fallback);
+    --font-heading: var(--font-outfit), var(--font-sans-fallback);
+    --font-mono: var(--font-geist-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="lexend"] {
+    --font-sans: var(--font-lexend), var(--font-sans-fallback);
+    --font-heading: var(--font-lexend), var(--font-sans-fallback);
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="garamond"] {
+    --font-sans: var(--font-inter), var(--font-sans-fallback);
+    --font-heading: var(--font-garamond), Georgia, serif;
+    --font-mono: var(--font-jetbrains-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="onest"] {
+    --font-sans: var(--font-onest), var(--font-sans-fallback);
+    --font-heading: var(--font-onest), var(--font-sans-fallback);
+    --font-mono: var(--font-geist-mono), var(--font-mono-fallback);
+  }
+  :root[data-font="sora"] {
+    --font-sans: var(--font-sora), var(--font-sans-fallback);
+    --font-heading: var(--font-sora), var(--font-sans-fallback);
+    --font-mono: var(--font-plex-mono), var(--font-mono-fallback);
+  }
+
+  /* Apply the heading font to actual heading elements. */
+  h1, h2, h3, h4, h5, h6 {
+    font-family: var(--font-heading);
+  }
+
+  /* ============================================================
+     Outfit-style palettes. Each one pairs 2–3 contrasting hues
+     rather than a tonal range of a single hue. The picker swaps
+     between them via document.documentElement.dataset.theme; the
+     no-flash inline script in app/layout.tsx keeps the list of
+     dark palette ids in sync so any dark: Tailwind variants work.
+
+     Convention: --background is the base (suit / room),
+     --primary is the statement piece (tie / wine),
+     --accent is the supporting pop (pocket square / brass).
+     ============================================================ */
+
+  /* Navy & Mustard (default) */
+  :root,
+  :root[data-theme="navy-mustard"] {
+    --background: 217 56% 14%;
+    --foreground: 43 70% 87%;
+    --card: 217 50% 17%;
+    --card-foreground: 43 70% 87%;
+    --primary: 47 80% 46%;
+    --primary-foreground: 217 56% 14%;
+    --secondary: 217 45% 21%;
+    --secondary-foreground: 43 70% 87%;
+    --muted: 217 45% 21%;
+    --muted-foreground: 43 25% 72%;
+    --accent: 26 41% 59%;
+    --accent-foreground: 217 56% 14%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 43 70% 87%;
+    --border: 217 40% 27%;
+    --input: 217 45% 21%;
+    --ring: 47 80% 46%;
+  }
+
+  /* Burgundy & Olive */
+  :root[data-theme="burgundy-olive"] {
+    --background: 70 30% 12%;
+    --foreground: 45 47% 85%;
+    --card: 70 25% 15%;
+    --card-foreground: 45 47% 85%;
+    --primary: 354 50% 38%;
+    --primary-foreground: 45 47% 85%;
+    --secondary: 70 22% 20%;
+    --secondary-foreground: 45 47% 85%;
+    --muted: 70 22% 20%;
+    --muted-foreground: 50 18% 65%;
+    --accent: 42 65% 50%;
+    --accent-foreground: 70 30% 12%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 45 47% 85%;
+    --border: 70 20% 26%;
+    --input: 70 22% 20%;
+    --ring: 354 50% 38%;
+  }
+
+  /* Coral & Teal */
+  :root[data-theme="coral-teal"] {
+    --background: 180 64% 14%;
+    --foreground: 38 95% 94%;
+    --card: 180 58% 17%;
+    --card-foreground: 38 95% 94%;
+    --primary: 11 100% 68%;
+    --primary-foreground: 180 64% 14%;
+    --secondary: 180 50% 22%;
+    --secondary-foreground: 38 95% 94%;
+    --muted: 180 50% 22%;
+    --muted-foreground: 180 20% 72%;
+    --accent: 47 90% 57%;
+    --accent-foreground: 180 64% 14%;
+    --destructive: 0 75% 58%;
+    --destructive-foreground: 38 95% 94%;
+    --border: 180 42% 28%;
+    --input: 180 50% 22%;
+    --ring: 11 100% 68%;
+  }
+
+  /* Sage & Terracotta (light) */
+  :root[data-theme="sage-terracotta"] {
+    --background: 42 41% 94%;
+    --foreground: 25 32% 18%;
+    --card: 42 35% 98%;
+    --card-foreground: 25 32% 18%;
+    --primary: 12 64% 47%;
+    --primary-foreground: 42 41% 94%;
+    --secondary: 60 15% 88%;
+    --secondary-foreground: 25 32% 18%;
+    --muted: 60 15% 88%;
+    --muted-foreground: 35 12% 38%;
+    --accent: 88 13% 53%;
+    --accent-foreground: 42 41% 94%;
+    --destructive: 4 67% 45%;
+    --destructive-foreground: 42 41% 94%;
+    --border: 40 20% 82%;
+    --input: 60 15% 88%;
+    --ring: 12 64% 47%;
+  }
+
+  /* Aubergine & Camel */
+  :root[data-theme="aubergine-camel"] {
+    --background: 295 33% 14%;
+    --foreground: 35 50% 92%;
+    --card: 295 28% 17%;
+    --card-foreground: 35 50% 92%;
+    --primary: 33 45% 65%;
+    --primary-foreground: 295 33% 14%;
+    --secondary: 295 25% 22%;
+    --secondary-foreground: 35 50% 92%;
+    --muted: 295 25% 22%;
+    --muted-foreground: 290 18% 72%;
+    --accent: 350 50% 70%;
+    --accent-foreground: 295 33% 14%;
+    --destructive: 0 70% 55%;
+    --destructive-foreground: 35 50% 92%;
+    --border: 295 22% 28%;
+    --input: 295 25% 22%;
+    --ring: 33 45% 65%;
+  }
+
+  /* Forest & Blush */
+  :root[data-theme="forest-blush"] {
+    --background: 145 28% 14%;
+    --foreground: 30 49% 92%;
+    --card: 145 24% 17%;
+    --card-foreground: 30 49% 92%;
+    --primary: 1 50% 72%;
+    --primary-foreground: 145 28% 14%;
+    --secondary: 145 20% 22%;
+    --secondary-foreground: 30 49% 92%;
+    --muted: 145 20% 22%;
+    --muted-foreground: 145 12% 68%;
+    --accent: 43 55% 55%;
+    --accent-foreground: 145 28% 14%;
+    --destructive: 0 65% 55%;
+    --destructive-foreground: 30 49% 92%;
+    --border: 145 18% 28%;
+    --input: 145 20% 22%;
+    --ring: 1 50% 72%;
+  }
+
+  /* Charcoal & Mustard */
+  :root[data-theme="charcoal-mustard"] {
+    --background: 0 0% 12%;
+    --foreground: 43 55% 87%;
+    --card: 0 0% 15%;
+    --card-foreground: 43 55% 87%;
+    --primary: 47 71% 52%;
+    --primary-foreground: 0 0% 12%;
+    --secondary: 0 0% 20%;
+    --secondary-foreground: 43 55% 87%;
+    --muted: 0 0% 20%;
+    --muted-foreground: 43 18% 68%;
+    --accent: 13 60% 43%;
+    --accent-foreground: 43 55% 87%;
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 43 55% 87%;
+    --border: 0 0% 26%;
+    --input: 0 0% 20%;
+    --ring: 47 71% 52%;
+  }
+
+  /* Lavender & Rust (light) */
+  :root[data-theme="lavender-rust"] {
+    --background: 264 31% 93%;
+    --foreground: 270 35% 17%;
+    --card: 264 35% 97%;
+    --card-foreground: 270 35% 17%;
+    --primary: 11 50% 48%;
+    --primary-foreground: 264 31% 93%;
+    --secondary: 264 20% 88%;
+    --secondary-foreground: 270 35% 17%;
+    --muted: 264 20% 88%;
+    --muted-foreground: 270 18% 38%;
+    --accent: 40 53% 55%;
+    --accent-foreground: 270 35% 17%;
+    --destructive: 0 70% 50%;
+    --destructive-foreground: 264 31% 93%;
+    --border: 264 20% 82%;
+    --input: 264 20% 88%;
+    --ring: 11 50% 48%;
+  }
+
+  /* Klein Blue (IKB) */
+  :root[data-theme="klein-blue"] {
+    --background: 222 100% 33%;
+    --foreground: 47 35% 93%;
+    --card: 222 90% 28%;
+    --card-foreground: 47 35% 93%;
+    --primary: 45 100% 50%;
+    --primary-foreground: 222 100% 33%;
+    --secondary: 222 70% 38%;
+    --secondary-foreground: 47 35% 93%;
+    --muted: 222 70% 38%;
+    --muted-foreground: 222 30% 80%;
+    --accent: 47 35% 93%;
+    --accent-foreground: 222 100% 33%;
+    --destructive: 0 80% 58%;
+    --destructive-foreground: 47 35% 93%;
+    --border: 222 60% 43%;
+    --input: 222 70% 38%;
+    --ring: 45 100% 50%;
+  }
+
+  /* Frida */
+  :root[data-theme="frida"] {
+    --background: 230 65% 28%;
+    --foreground: 47 30% 93%;
+    --card: 230 55% 33%;
+    --card-foreground: 47 30% 93%;
+    --primary: 327 67% 51%;
+    --primary-foreground: 47 30% 93%;
+    --secondary: 230 45% 38%;
+    --secondary-foreground: 47 30% 93%;
+    --muted: 230 45% 38%;
+    --muted-foreground: 230 25% 78%;
+    --accent: 47 95% 55%;
+    --accent-foreground: 230 65% 28%;
+    --destructive: 6 85% 52%;
+    --destructive-foreground: 47 30% 93%;
+    --border: 230 38% 45%;
+    --input: 230 45% 38%;
+    --ring: 327 67% 51%;
+  }
+
+  /* Wes Anderson — Grand Budapest (light) */
+  :root[data-theme="wes-anderson"] {
+    --background: 8 70% 86%;
+    --foreground: 340 25% 20%;
+    --card: 14 55% 92%;
+    --card-foreground: 340 25% 20%;
+    --primary: 80 25% 32%;
+    --primary-foreground: 8 70% 92%;
+    --secondary: 18 40% 82%;
+    --secondary-foreground: 340 25% 20%;
+    --muted: 18 40% 82%;
+    --muted-foreground: 340 12% 35%;
+    --accent: 210 45% 70%;
+    --accent-foreground: 340 25% 20%;
+    --destructive: 350 60% 38%;
+    --destructive-foreground: 8 70% 92%;
+    --border: 18 35% 76%;
+    --input: 18 40% 82%;
+    --ring: 80 25% 32%;
+  }
+
+  /* Mid-Century (light) */
+  :root[data-theme="mid-century"] {
+    --background: 43 60% 89%;
+    --foreground: 30 25% 18%;
+    --card: 43 45% 95%;
+    --card-foreground: 30 25% 18%;
+    --primary: 80 28% 43%;
+    --primary-foreground: 43 60% 89%;
+    --secondary: 38 30% 82%;
+    --secondary-foreground: 30 25% 18%;
+    --muted: 38 30% 82%;
+    --muted-foreground: 30 15% 35%;
+    --accent: 42 62% 55%;
+    --accent-foreground: 30 25% 18%;
+    --destructive: 22 70% 42%;
+    --destructive-foreground: 43 60% 89%;
+    --border: 38 25% 76%;
+    --input: 38 30% 82%;
+    --ring: 80 28% 43%;
+  }
+
+  /* Bauhaus (light) */
+  :root[data-theme="bauhaus"] {
+    --background: 47 47% 92%;
+    --foreground: 0 0% 5%;
+    --card: 47 30% 97%;
+    --card-foreground: 0 0% 5%;
+    --primary: 222 80% 45%;
+    --primary-foreground: 47 47% 92%;
+    --secondary: 47 30% 85%;
+    --secondary-foreground: 0 0% 5%;
+    --muted: 47 30% 85%;
+    --muted-foreground: 0 0% 30%;
+    --accent: 45 100% 51%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 0 75% 50%;
+    --destructive-foreground: 47 47% 92%;
+    --border: 47 25% 80%;
+    --input: 47 30% 85%;
+    --ring: 222 80% 45%;
+  }
+
+  /* Marsala (light) */
+  :root[data-theme="marsala"] {
+    --background: 36 39% 90%;
+    --foreground: 20 25% 18%;
+    --card: 36 30% 96%;
+    --card-foreground: 20 25% 18%;
+    --primary: 2 32% 44%;
+    --primary-foreground: 36 39% 90%;
+    --secondary: 36 25% 84%;
+    --secondary-foreground: 20 25% 18%;
+    --muted: 36 25% 84%;
+    --muted-foreground: 20 12% 35%;
+    --accent: 80 18% 50%;
+    --accent-foreground: 36 39% 90%;
+    --destructive: 0 65% 45%;
+    --destructive-foreground: 36 39% 90%;
+    --border: 36 20% 78%;
+    --input: 36 25% 84%;
+    --ring: 2 32% 44%;
+  }
+
+  /* Memphis (light) */
+  :root[data-theme="memphis"] {
+    --background: 50 60% 95%;
+    --foreground: 0 0% 5%;
+    --card: 0 0% 100%;
+    --card-foreground: 0 0% 5%;
+    --primary: 332 92% 56%;
+    --primary-foreground: 50 60% 95%;
+    --secondary: 50 35% 88%;
+    --secondary-foreground: 0 0% 5%;
+    --muted: 50 35% 88%;
+    --muted-foreground: 0 0% 30%;
+    --accent: 188 94% 49%;
+    --accent-foreground: 0 0% 5%;
+    --destructive: 12 95% 55%;
+    --destructive-foreground: 50 60% 95%;
+    --border: 50 25% 82%;
+    --input: 50 35% 88%;
+    --ring: 332 92% 56%;
+  }
+
+  /* Tangerine & Denim (light) */
+  :root[data-theme="tangerine-denim"] {
+    --background: 35 55% 93%;
+    --foreground: 213 51% 25%;
+    --card: 35 40% 97%;
+    --card-foreground: 213 51% 25%;
+    --primary: 21 95% 60%;
+    --primary-foreground: 35 55% 93%;
+    --secondary: 35 30% 86%;
+    --secondary-foreground: 213 51% 25%;
+    --muted: 35 30% 86%;
+    --muted-foreground: 213 22% 40%;
+    --accent: 213 60% 45%;
+    --accent-foreground: 35 55% 93%;
+    --destructive: 0 65% 50%;
+    --destructive-foreground: 35 55% 93%;
+    --border: 35 25% 80%;
+    --input: 35 30% 86%;
+    --ring: 21 95% 60%;
+  }
+
+  /* Living Coral (Pantone 2019, light) */
+  :root[data-theme="living-coral"] {
+    --background: 38 88% 94%;
+    --foreground: 180 76% 16%;
+    --card: 38 70% 97%;
+    --card-foreground: 180 76% 16%;
+    --primary: 5 100% 69%;
+    --primary-foreground: 180 76% 16%;
+    --secondary: 38 50% 88%;
+    --secondary-foreground: 180 76% 16%;
+    --muted: 38 50% 88%;
+    --muted-foreground: 180 30% 30%;
+    --accent: 180 60% 38%;
+    --accent-foreground: 38 88% 94%;
+    --destructive: 0 75% 50%;
+    --destructive-foreground: 38 88% 94%;
+    --border: 38 38% 82%;
+    --input: 38 50% 88%;
+    --ring: 5 100% 69%;
+  }
+
+  /* Plum & Lime */
+  :root[data-theme="plum-lime"] {
+    --background: 280 64% 15%;
+    --foreground: 50 30% 93%;
+    --card: 280 50% 19%;
+    --card-foreground: 50 30% 93%;
+    --primary: 68 100% 44%;
+    --primary-foreground: 280 64% 15%;
+    --secondary: 280 40% 25%;
+    --secondary-foreground: 50 30% 93%;
+    --muted: 280 40% 25%;
+    --muted-foreground: 280 20% 75%;
+    --accent: 350 35% 65%;
+    --accent-foreground: 280 64% 15%;
+    --destructive: 0 75% 55%;
+    --destructive-foreground: 50 30% 93%;
+    --border: 280 32% 32%;
+    --input: 280 40% 25%;
+    --ring: 68 100% 44%;
+  }
+
+  /* Sienna & Sky (light) */
+  :root[data-theme="sienna-sky"] {
+    --background: 198 33% 89%;
+    --foreground: 22 50% 22%;
+    --card: 198 25% 95%;
+    --card-foreground: 22 50% 22%;
+    --primary: 13 67% 42%;
+    --primary-foreground: 198 33% 95%;
+    --secondary: 198 22% 82%;
+    --secondary-foreground: 22 50% 22%;
+    --muted: 198 22% 82%;
+    --muted-foreground: 22 22% 35%;
+    --accent: 30 50% 55%;
+    --accent-foreground: 22 50% 22%;
+    --destructive: 0 70% 45%;
+    --destructive-foreground: 198 33% 95%;
+    --border: 198 20% 76%;
+    --input: 198 22% 82%;
+    --ring: 13 67% 42%;
+  }
+
+  /* Powder & Wine (light) */
+  :root[data-theme="powder-wine"] {
+    --background: 354 65% 92%;
+    --foreground: 350 60% 18%;
+    --card: 354 50% 96%;
+    --card-foreground: 350 60% 18%;
+    --primary: 350 41% 32%;
+    --primary-foreground: 354 65% 92%;
+    --secondary: 354 35% 86%;
+    --secondary-foreground: 350 60% 18%;
+    --muted: 354 35% 86%;
+    --muted-foreground: 350 22% 38%;
+    --accent: 0 0% 18%;
+    --accent-foreground: 354 65% 92%;
+    --destructive: 0 75% 45%;
+    --destructive-foreground: 354 65% 92%;
+    --border: 354 30% 80%;
+    --input: 354 35% 86%;
+    --ring: 350 41% 32%;
+  }
+
+  * {
+    @apply border-border;
+  }
+
+  body {
+    @apply bg-background text-foreground antialiased;
+    /* Smooth palette swaps without a flash. */
+    transition: background-color 180ms ease, color 180ms ease;
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .soft-enter {
+    animation: soft-enter 180ms ease-out;
+  }
+
+  @keyframes soft-enter {
+    from {
+      opacity: 0;
+      transform: translateY(4px);
+    }
+    to {
+      opacity: 1;
+      transform: translateY(0);
+    }
+  }
+}
+
+/* ============================================================
+   @solana/wallet-adapter-react-ui overrides.
+   The library hardcodes Solana-branded colors and DM Sans; these
+   rules use a :root prefix to win the specificity contest and
+   re-skin the modal + dropdown to whatever palette is active.
+   ============================================================ */
+
+:root .wallet-adapter-button {
+  font-family: var(--font-sans);
+}
+
+:root .wallet-adapter-button-trigger {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-weight: 500;
+}
+
+:root .wallet-adapter-button:not([disabled]):hover {
+  background-color: hsl(var(--accent));
+}
+
+:root .wallet-adapter-button[disabled] {
+  background-color: hsl(var(--muted));
+  color: hsl(var(--muted-foreground));
+}
+
+/* Overlay: soft dim of the active background, with a blur. */
+:root .wallet-adapter-modal-overlay {
+  background: hsl(var(--background) / 0.7);
+  backdrop-filter: blur(8px);
+}
+
+/* Modal panel */
+:root .wallet-adapter-modal-wrapper {
+  background: hsl(var(--card));
+  color: hsl(var(--card-foreground));
+  border: 1px solid hsl(var(--border));
+  border-radius: calc(var(--radius) + 4px);
+  font-family: var(--font-sans);
+  box-shadow: 0 25px 60px hsl(var(--background) / 0.6);
+  max-width: 420px;
+}
+
+/* Title uses the heading face so palettes with serif headings show their
+   character in the modal too. */
+:root .wallet-adapter-modal-title {
+  color: hsl(var(--foreground));
+  font-family: var(--font-heading);
+  font-weight: 600;
+  font-size: 20px;
+  line-height: 28px;
+  letter-spacing: -0.01em;
+  padding: 36px 32px 24px;
+}
+
+/* Close (X) button */
+:root .wallet-adapter-modal-button-close {
+  background: hsl(var(--secondary));
+  border: 1px solid hsl(var(--border));
+  top: 14px;
+  right: 14px;
+  padding: 8px;
+  transition: background 150ms ease;
+}
+:root .wallet-adapter-modal-button-close:hover {
+  background: hsl(var(--accent));
+}
+:root .wallet-adapter-modal-button-close svg {
+  fill: hsl(var(--muted-foreground));
+  width: 16px;
+  height: 16px;
+}
+:root .wallet-adapter-modal-button-close:hover svg {
+  fill: hsl(var(--foreground));
+}
+
+/* Wallet list rows */
+:root .wallet-adapter-modal-list {
+  border-top: 1px solid hsl(var(--border));
+}
+:root .wallet-adapter-modal-list .wallet-adapter-button {
+  background-color: transparent;
+  color: hsl(var(--foreground));
+  border-radius: 0;
+  border-bottom: 1px solid hsl(var(--border));
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: 15px;
+  height: 56px;
+  padding: 0 24px;
+}
+:root .wallet-adapter-modal-list .wallet-adapter-button:not([disabled]):hover {
+  background-color: hsl(var(--accent));
+}
+:root .wallet-adapter-modal-list .wallet-adapter-button span {
+  color: hsl(var(--muted-foreground));
+  font-size: 12px;
+  font-weight: 400;
+}
+
+/* "More options" toggle at the bottom */
+:root .wallet-adapter-modal-list-more {
+  color: hsl(var(--muted-foreground));
+  font-family: var(--font-sans);
+  font-size: 12px;
+  padding: 12px 24px 20px;
+}
+:root .wallet-adapter-modal-list-more svg {
+  fill: hsl(var(--muted-foreground));
+  width: 14px;
+  height: 14px;
+}
+:root .wallet-adapter-modal-list-more:hover {
+  color: hsl(var(--foreground));
+}
+:root .wallet-adapter-modal-list-more:hover svg {
+  fill: hsl(var(--foreground));
+}
+
+/* "No wallets detected" fallback button inside the modal */
+:root .wallet-adapter-modal-middle-button {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  font-family: var(--font-sans);
+  border-radius: var(--radius);
+  font-weight: 500;
+  margin-top: 24px;
+}
+
+/* Dropdown (if WalletMultiButton is rendered anywhere) */
+:root .wallet-adapter-dropdown-list {
+  background: hsl(var(--card));
+  border: 1px solid hsl(var(--border));
+  border-radius: var(--radius);
+  box-shadow: 0 10px 40px hsl(var(--background) / 0.5);
+  font-family: var(--font-sans);
+}
+:root .wallet-adapter-dropdown-list-item {
+  color: hsl(var(--foreground));
+}
+:root .wallet-adapter-dropdown-list-item:not([disabled]):hover {
+  background-color: hsl(var(--accent));
+}
+
+:root .wallet-adapter-modal-collapse-button svg {
+  fill: hsl(var(--muted-foreground));
+}
